@@ -48,6 +48,7 @@ import { rebalancePlanLoad } from '@/utils/plan-load';
 import { pickVariedComboForSession, resolveProgressionObjectiveOnGoalChange } from '@/utils/mode-behavior';
 import { GameRideProfile, generateAdaptiveGameSession, generateWeeklyBossWorkout } from '@/utils/adaptive-game';
 import { AdvancedTrainingMode, BlockFocus, RaceSimulatorProfile, SpinClassStyle, applyAdvancedTrainingMode } from '@/utils/advanced-modes';
+import { ROMPEPIERNAS_STYLES, RompepiernasStyle } from '@/utils/rompepiernas';
 import { detectBrowserLanguage } from '@/constants/workout-options';
 
 const DURATIONS: string[] = ['30 min', '45 min', '60 min', '75 min', '90 min'];
@@ -80,6 +81,7 @@ const ADVANCED_TRAINING_MODES: AdvancedTrainingMode[] = [
   'Micro-dose',
   'Skills Day',
   'Block Periodization',
+  'Rompepiernas',
 ];
 const RACE_SIMULATOR_PROFILES: RaceSimulatorProfile[] = ['TT', 'Crits', 'Gran Fondo'];
 const SPIN_CLASS_STYLES: SpinClassStyle[] = ['Rhythm', 'Climb', 'Power', 'Recovery Flow'];
@@ -122,6 +124,8 @@ const TRANSLATIONS = {
     styleLabel: 'Base Workout Style',
     advancedModeLabel: 'Advanced Training Mode',
     raceProfileLabel: 'Race Profile',
+    rompepiernasStyleLabel: 'Leg-breaker style',
+    rompepiernasHint: 'No ERG smoothing: 150% -> 45% jumps, 15 s sprints and mixed zones.',
     spinStyleLabel: 'Spin Style',
     blockFocusLabel: 'Block Focus',
     planLengthLabel: 'Plan Length',
@@ -365,6 +369,8 @@ const TRANSLATIONS = {
     styleLabel: 'Estil base',
     advancedModeLabel: 'Mode avancat',
     raceProfileLabel: 'Perfil de cursa',
+    rompepiernasStyleLabel: 'Estil trencacames',
+    rompepiernasHint: 'Sense suavitzat ERG: salts 150% -> 45%, esprints de 15 s i zones barrejades.',
     spinStyleLabel: 'Estil de spin',
     blockFocusLabel: 'Focalitzacio de bloc',
     planLengthLabel: 'Durada del pla',
@@ -608,6 +614,8 @@ const TRANSLATIONS = {
     styleLabel: 'Estilo base',
     advancedModeLabel: 'Modo avanzado',
     raceProfileLabel: 'Perfil de carrera',
+    rompepiernasStyleLabel: 'Estilo rompepiernas',
+    rompepiernasHint: 'Sin suavizado ERG: saltos 150% -> 45%, sprints de 15 s y zonas mezcladas.',
     spinStyleLabel: 'Estilo de spin',
     blockFocusLabel: 'Enfoque del bloque',
     planLengthLabel: 'Duracion del plan',
@@ -874,6 +882,7 @@ interface QuickModePreset {
   gameRideProfile?: GameRideProfile;
   advancedTrainingMode?: AdvancedTrainingMode;
   spinStyle?: SpinClassStyle;
+  rompepiernasStyle?: RompepiernasStyle;
   raceSimulatorProfile?: RaceSimulatorProfile;
   blockFocus?: BlockFocus;
   forceSingleSession?: boolean;
@@ -981,6 +990,46 @@ const SPIN_MODE_PRESETS: QuickModePreset[] = [
 ];
 
 const FUN_MODE_PRESETS: QuickModePreset[] = [
+  {
+    id: 'fun_rompepiernas_mix',
+    label: 'Rompepiernas 🔥',
+    goal: 'HIIT',
+    style: 'Intervals',
+    progression: 'VO2',
+    advancedTrainingMode: 'Rompepiernas',
+    rompepiernasStyle: 'Mixto',
+    forceSingleSession: true,
+  },
+  {
+    id: 'fun_rompepiernas_surges',
+    label: 'Surges 150→45',
+    goal: 'Anaerobic Capacity',
+    style: 'Intervals',
+    progression: 'VO2',
+    advancedTrainingMode: 'Rompepiernas',
+    rompepiernasStyle: 'Surges',
+    forceSingleSession: true,
+  },
+  {
+    id: 'fun_rompepiernas_sprints',
+    label: 'Sprints 15s',
+    goal: 'Sprint Power',
+    style: 'Intervals',
+    progression: 'VO2',
+    advancedTrainingMode: 'Rompepiernas',
+    rompepiernasStyle: 'Sprints',
+    forceSingleSession: true,
+  },
+  {
+    id: 'fun_rompepiernas_overunder',
+    label: 'Over/Under rompepiernas',
+    goal: 'Threshold',
+    style: 'Over/Under',
+    progression: 'FTP',
+    advancedTrainingMode: 'Rompepiernas',
+    rompepiernasStyle: 'Over/Under',
+    forceSingleSession: true,
+  },
   {
     id: 'fun_varied_plan',
     label: 'Varied 4-combo Plan',
@@ -1533,7 +1582,7 @@ function fitIntervalsToTarget(intervals: WorkoutInterval[], targetSeconds: numbe
 
   const safe = intervals.map((item) => ({
     ...item,
-    duration_seconds: Math.max(20, Math.round(item.duration_seconds)),
+    duration_seconds: Math.max(15, Math.round(item.duration_seconds)),
   }));
 
   const total = safe.reduce((sum, item) => sum + item.duration_seconds, 0);
@@ -1544,7 +1593,7 @@ function fitIntervalsToTarget(intervals: WorkoutInterval[], targetSeconds: numbe
   const scale = targetSeconds / Math.max(1, total);
   const scaled = safe.map((item) => ({
     ...item,
-    duration_seconds: Math.max(20, Math.round(item.duration_seconds * scale)),
+    duration_seconds: Math.max(15, Math.round(item.duration_seconds * scale)),
   }));
 
   let delta = targetSeconds - scaled.reduce((sum, item) => sum + item.duration_seconds, 0);
@@ -1556,7 +1605,7 @@ function fitIntervalsToTarget(intervals: WorkoutInterval[], targetSeconds: numbe
     if (delta > 0) {
       current.duration_seconds += 1;
       delta -= 1;
-    } else if (current.duration_seconds > 20) {
+    } else if (current.duration_seconds > 15) {
       current.duration_seconds -= 1;
       delta += 1;
     }
@@ -2485,6 +2534,7 @@ export default function HomeScreen() {
   const [singleSessionMixMode, setSingleSessionMixMode] = useState<boolean>(false);
   const [advancedTrainingMode, setAdvancedTrainingMode] = useState<AdvancedTrainingMode>('Off');
   const [spinClassStyle, setSpinClassStyle] = useState<SpinClassStyle>('Rhythm');
+  const [rompepiernasStyle, setRompepiernasStyle] = useState<RompepiernasStyle>('Mixto');
   const [raceSimulatorProfile, setRaceSimulatorProfile] = useState<RaceSimulatorProfile>('TT');
   const [blockPeriodizationFocus, setBlockPeriodizationFocus] = useState<BlockFocus>('Threshold');
   const [gameRideMode, setGameRideMode] = useState<boolean>(false);
@@ -3276,7 +3326,10 @@ export default function HomeScreen() {
     const tunedChaos = hardPushOverride ? Math.min(6, softenedChaos + 1) : softenedChaos;
     const dayLabel = assignDayLabel(sessionInWeek - 1, selectedTrainingDays);
     const intensityAdjustment = adaptiveFeedback[sessionKey] ?? 0;
-    const bkoolAdjustment = bkoolErgMode ? (bkoolConservativeMode ? -3 : -1) : 0;
+    // Rompepiernas: sin suavizado ERG ni recorte conservador; el contraste es el objetivo.
+    const rompepiernasActive = !gameRideMode && advancedTrainingMode === 'Rompepiernas';
+    const ergSmoothForSession = bkoolErgMode && !rompepiernasActive;
+    const bkoolAdjustment = ergSmoothForSession ? (bkoolConservativeMode ? -3 : -1) : 0;
     const progressionAdjustment = adaptiveV2.intensityAdjustmentPercent;
     const previousGlobalIndex = globalSessionIndex - 1;
     const previousSessionKey = previousGlobalIndex >= 0
@@ -3380,7 +3433,7 @@ export default function HomeScreen() {
         warmupPowerPercent: Math.max(40, Math.min(85, warmupPowerPercentNum || 55)),
         cooldownPowerPercent: Math.max(35, Math.min(75, cooldownPowerPercentNum || 45)),
         intensityAdjustmentPercent: intensityAdjustment + bkoolAdjustment + progressionAdjustment + recoveryBiasPercent + pushBiasPercent,
-        ergSmoothMode: bkoolErgMode,
+        ergSmoothMode: ergSmoothForSession,
       });
 
       const advancedModeResult = applyAdvancedTrainingMode({
@@ -3389,6 +3442,7 @@ export default function HomeScreen() {
         week,
         level,
         spinStyle: spinClassStyle,
+        rompepiernasStyle,
         baseIntervals: result.intervals,
         raceProfile: raceSimulatorProfile,
         blockFocus: blockPeriodizationFocus,
@@ -3462,6 +3516,7 @@ export default function HomeScreen() {
         week,
         level,
         spinStyle: spinClassStyle,
+        rompepiernasStyle,
         baseIntervals: localFallbackIntervals,
         raceProfile: raceSimulatorProfile,
         blockFocus: blockPeriodizationFocus,
@@ -3529,6 +3584,8 @@ export default function HomeScreen() {
     surpriseRandomPerSessionMode,
     singleSessionMixMode,
     advancedTrainingMode,
+    spinClassStyle,
+    rompepiernasStyle,
     raceSimulatorProfile,
     blockPeriodizationFocus,
     gameRideMode,
@@ -4427,6 +4484,7 @@ export default function HomeScreen() {
     setSingleSessionMixMode(!!preset.singleMixMode);
     setAdvancedTrainingMode(preset.advancedTrainingMode ?? 'Off');
     setSpinClassStyle(preset.spinStyle ?? 'Rhythm');
+    setRompepiernasStyle(preset.rompepiernasStyle ?? 'Mixto');
     setRaceSimulatorProfile(preset.raceSimulatorProfile ?? 'TT');
     setBlockPeriodizationFocus(preset.blockFocus ?? 'Threshold');
     setGameRideMode(!!preset.gameRideMode);
@@ -5126,6 +5184,18 @@ export default function HomeScreen() {
                   onSelect={(v) => setSpinClassStyle(v as SpinClassStyle)}
                   testID="spin-class-style-picker"
                 />
+              )}
+              {!simpleMode && advancedTrainingMode === 'Rompepiernas' && (
+                <>
+                  <PickerField
+                    label={t('rompepiernasStyleLabel')}
+                    value={rompepiernasStyle}
+                    options={ROMPEPIERNAS_STYLES}
+                    onSelect={(v) => setRompepiernasStyle(v as RompepiernasStyle)}
+                    testID="rompepiernas-style-picker"
+                  />
+                  <Text style={styles.modeHintText}>{t('rompepiernasHint')}</Text>
+                </>
               )}
               {!simpleMode && advancedTrainingMode === 'Block Periodization' && (
                 <PickerField
