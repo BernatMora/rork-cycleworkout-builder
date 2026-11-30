@@ -601,7 +601,8 @@ function setMode(m) {
   $('slopeCtl').style.display = m === 'slope' ? '' : 'none';
   queueTarget();
 }
-function setTP(w) { target.power = Math.max(50, Math.min(500, w)); $('tp').value = target.power; $('tpVal').textContent = target.power; queueTarget(); }
+const TP_MAX = 1500;  // els esprints al 180% amb FTP alt passen de 500 W; el rodet ja limita al seu màxim
+function setTP(w) { target.power = Math.max(50, Math.min(TP_MAX, w)); $('tp').value = target.power; $('tpVal').textContent = target.power; queueTarget(); }
 function setSL(p) { target.slope = Math.max(-5, Math.min(15, p)); $('sl').value = target.slope; $('slVal').textContent = target.slope.toFixed(1); queueTarget(); }
 
 /* ---------- velocitat estimada quan la bici només dona potència ---------- */
