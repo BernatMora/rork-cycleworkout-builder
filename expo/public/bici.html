@@ -738,6 +738,39 @@ const BUILTIN = [
       S(180, 0.90, { label: 'Tempo fort', cad: 90 }), S(180, 0.45, { label: 'Recupera' }),
       R(300, 0.85, 1.20, { label: 'Rampa fins al límit', cad: 95, cue: 'Cada vegada més dur' }), S(20, 1.80, { label: 'Esprint final', cad: 115 }),
       R(480, 0.60, 0.40, { label: 'Refredament' })] },
+  // Trencacames: sense suavitzat, salts grans i recuperacions de profunditat variable.
+  { name: 'Trencacames 150→45', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }),
+      ...repeat(4, S(30, 1.50, { label: 'Arrencada', cad: 100, cue: 'De peu, a fons!' }), S(40, 0.45, { label: 'Cau' })),
+      S(150, 0.45, { label: 'Pou llarg' }),
+      ...repeat(4, S(20, 1.60, { label: 'Penya-segat', cad: 105 }), S(40, 0.45, { label: 'Cau' })),
+      S(60, 0.62, { label: 'Flota en Z2' }),
+      S(120, 1.18, { label: 'VO2', cad: 98 }), S(20, 0.40, { label: 'Respira' }),
+      ...repeat(3, S(45, 1.50, { label: 'Arrencada', cad: 100 }), S(45, 0.45, { label: 'Cau' })),
+      S(180, 0.45, { label: 'Pou llarg' }),
+      ...repeat(5, S(15, 1.70, { label: 'Esprint', cad: 110, cue: 'Esprint 15 s' }), S(45, 0.50, { label: 'Recupera' })),
+      R(480, 0.60, 0.40, { label: 'Refredament' })] },
+  { name: 'Esprints dins del tempo', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }),
+      ...repeat(3, S(60, 0.85, { label: 'Tempo', cad: 90 }), S(15, 1.65, { label: 'Esprint', cad: 110 })), S(45, 0.85, { label: 'Tempo' }),
+      S(120, 0.45, { label: 'Recupera' }),
+      ...repeat(6, S(15, 1.70, { label: 'Esprint', cad: 110 }), S(25, 0.40, { label: 'Respira' })),
+      S(180, 0.50, { label: 'Pou llarg' }),
+      ...repeat(4, S(60, 0.85, { label: 'Tempo', cad: 90 }), S(15, 1.65, { label: 'Esprint', cad: 110 })), S(45, 0.85, { label: 'Tempo' }),
+      S(60, 0.62, { label: 'Flota en Z2' }),
+      ...repeat(4, S(15, 1.70, { label: 'Esprint', cad: 110 }), S(60, 0.50, { label: 'Recupera' })),
+      R(480, 0.60, 0.40, { label: 'Refredament' })] },
+  { name: 'Over/Under trencacors', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }),
+      ...repeat(4, S(75, 0.95, { label: 'Under', cad: 88 }), S(30, 1.15, { label: 'Over', cad: 95 })), S(15, 1.35, { label: 'Remat', cad: 105 }),
+      S(120, 0.48, { label: 'Recupera' }),
+      S(240, 1.02, { label: 'Llindar', cad: 90 }), S(25, 0.40, { label: 'Respira' }),
+      ...repeat(4, S(75, 0.95, { label: 'Under', cad: 88 }), S(30, 1.15, { label: 'Over', cad: 95 })), S(15, 1.35, { label: 'Remat', cad: 105 }),
+      S(60, 0.63, { label: 'Flota en Z2' }),
+      ...repeat(3, S(60, 0.85, { label: 'Tempo', cad: 90 }), S(15, 1.65, { label: 'Esprint', cad: 110 })),
+      S(150, 0.45, { label: 'Pou llarg' }),
+      ...repeat(3, S(75, 0.95, { label: 'Under', cad: 88 }), S(30, 1.15, { label: 'Over', cad: 95 })), S(15, 1.40, { label: 'Remat final', cad: 110 }),
+      R(480, 0.60, 0.40, { label: 'Refredament' })] },
 ];
 function parseZWO(text, fallbackName) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');

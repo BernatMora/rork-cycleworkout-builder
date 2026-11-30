@@ -1,4 +1,5 @@
 import { FitnessLevel, WorkoutDuration, WorkoutInterval } from '@/types/workout';
+import { RompepiernasStyle, buildRompepiernasMain, describeRompepiernas } from './rompepiernas';
 
 export type AdvancedTrainingMode =
   | 'Off'
@@ -8,7 +9,8 @@ export type AdvancedTrainingMode =
   | 'Heat/Stress Safe'
   | 'Micro-dose'
   | 'Skills Day'
-  | 'Block Periodization';
+  | 'Block Periodization'
+  | 'Rompepiernas';
 
 export type RaceSimulatorProfile = 'TT' | 'Crits' | 'Gran Fondo';
 export type BlockFocus = 'VO2' | 'Threshold';
@@ -30,6 +32,8 @@ export interface AdvancedModeInput {
   raceProfile: RaceSimulatorProfile;
   blockFocus: BlockFocus;
   signals: AdvancedModeSignals;
+  /** Solo para el modo Rompepiernas. Por defecto 'Mixto'. */
+  rompepiernasStyle?: RompepiernasStyle;
 }
 
 export interface AdvancedModeResult {
@@ -393,6 +397,10 @@ export function applyAdvancedTrainingMode(input: AdvancedModeInput): AdvancedMod
   } else if (input.mode === 'Skills Day') {
     modeMain = buildSkillsDay(mainTarget);
     suffix = 'Skills Day (technique focus)';
+  } else if (input.mode === 'Rompepiernas') {
+    const style = input.rompepiernasStyle ?? 'Mixto';
+    modeMain = buildRompepiernasMain(mainTarget, style, input.level, input.week);
+    suffix = `Rompepiernas (${style} · ${describeRompepiernas(modeMain)})`;
   } else if (input.mode === 'Block Periodization') {
     modeMain = buildBlockPeriodization(mainTarget, input.week, input.blockFocus);
     suffix = `Block Periodization (${input.blockFocus}${input.week % 4 === 0 ? ' · consolidation' : ''})`;
