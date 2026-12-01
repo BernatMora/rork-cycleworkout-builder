@@ -723,6 +723,58 @@ const BUILTIN = [
       S(150, 0.45, { label: 'Pou llarg' }),
       ...repeat(3, S(75, 0.95, { label: 'Under', cad: 88 }), S(30, 1.15, { label: 'Over', cad: 95 })), S(15, 1.40, { label: 'Remat final', cad: 110 }),
       R(480, 0.60, 0.40, { label: 'Refredament' })] },
+  // Piràmide assassina: com més curt, més fort (15 s a 180 %, 2 min a 110 %), sempre amb pou al 40 %.
+  { name: 'Piràmide assassina', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }), S(15, 1.40, { label: 'Obre cames', cad: 105 }), S(120, 0.50, { label: 'Recupera' }),
+      ...[1, 2].flatMap(n => [
+        S(15, 1.80, { label: `Esprint 15 s (${n}/2)`, cad: 110, cue: 'De peu, a fons!' }), S(45, 0.40, { label: 'Pou' }),
+        S(30, 1.50, { label: `30 s (${n}/2)`, cad: 105 }), S(60, 0.40, { label: 'Pou' }),
+        S(60, 1.30, { label: `1 min (${n}/2)`, cad: 100 }), S(90, 0.40, { label: 'Pou' }),
+        S(120, 1.10, { label: `Cim 2 min (${n}/2)`, cad: 95, cue: 'Aguanta el cim' }), S(90, 0.40, { label: 'Pou' }),
+        S(60, 1.30, { label: `1 min (${n}/2)`, cad: 100 }), S(60, 0.40, { label: 'Pou' }),
+        S(30, 1.50, { label: `30 s (${n}/2)`, cad: 105 }), S(45, 0.40, { label: 'Pou' }),
+        S(15, 1.80, { label: `Esprint 15 s (${n}/2)`, cad: 110, cue: 'L’últim, buida’t' }),
+        S(n === 1 ? 300 : 30, 0.45, { label: n === 1 ? 'Pou llarg' : 'Respira' })]),
+      R(480, 0.60, 0.40, { label: 'Refredament' })] },
+  // Atacs sobre el llindar: bloc al 95 % amb un atac de 10 s al 200 % cada 90 s, sense baixar després.
+  { name: 'Atacs sobre el llindar', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }), S(15, 1.50, { label: 'Obre cames', cad: 105 }), S(105, 0.50, { label: 'Recupera' }),
+      ...[1, 2, 3].flatMap(b => [
+        ...Array.from({ length: 5 }, (_, i) => [
+          S(80, 0.95, { label: `Llindar ${b}/3`, cad: 90 }),
+          S(10, 2.00, { label: `Atac ${i + 1}/5`, cad: 115, cue: 'Ataquen! No et despengis' })]).flat(),
+        S(60, 0.95, { label: `Llindar ${b}/3`, cad: 90, cue: 'No baixis després de l’atac' }),
+        S(b < 3 ? 300 : 60, 0.45, { label: b < 3 ? 'Pou llarg' : 'Respira' })]),
+      R(480, 0.60, 0.40, { label: 'Refredament' })] },
+  // Tabata ruleta: blocs 20/10 amb una potència a l'atzar entre 120 % i 155 % (canvia cada cop que obres la pàgina).
+  // Per sobre del 160 % només hi ha esforços de 15 s o menys.
+  { name: 'Tabata ruleta', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }), S(15, 1.40, { label: 'Obre cames', cad: 105 }), S(105, 0.50, { label: 'Recupera' }),
+      ...[1, 2, 3].flatMap(b => [
+        ...Array.from({ length: 8 }, (_, i) => {
+          const p = Math.round((1.20 + Math.random() * 0.35) * 100) / 100;
+          return [S(20, p, { label: `Ruleta ${b}/3 · ${i + 1}/8`, cad: 105, cue: `Toca ${Math.round(p * 100)} %` }), S(10, 0.40, { label: 'Respira' })];
+        }).flat(),
+        S(b < 3 ? 240 : 60, 0.45, { label: b < 3 ? 'Pou llarg' : 'Respira' })]),
+      R(480, 0.60, 0.40, { label: 'Refredament' })] },
+  // Escala de fatiga: 5 × (3 min al 105 % + esprint final), i cada recuperació 30 s més curta.
+  { name: 'Escala de fatiga', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }), S(15, 1.40, { label: 'Obre cames', cad: 105 }), S(105, 0.50, { label: 'Recupera' }),
+      ...[150, 120, 90, 60, 30].flatMap((rec, i) => [
+        S(170, 1.05, { label: `Graó ${i + 1}/5`, cad: 92 }),
+        S(10, 1.80, { label: `Esprint final ${i + 1}/5`, cad: 115, cue: 'Remata!' }),
+        S(i < 4 ? rec : 300, 0.40, { label: i < 4 ? `Recupera (${rec} s)` : 'Pou llarg' })]),
+      R(480, 0.60, 0.40, { label: 'Refredament' })] },
+  // Canvi de cadència brutal: mateixa potència, alternant 55 rpm de peu i 110 rpm assegut cada 30 s.
+  { name: 'Canvi de cadència brutal', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }),
+      ...[0.88, 0.95, 1.02].flatMap((p, b) => [
+        ...Array.from({ length: 6 }, (_, i) => [
+          S(30, p, { label: `Força ${b + 1}/3 · ${i + 1}/6`, cad: 55, cue: 'De peu, 55 rpm' }),
+          S(30, p, { label: `Molinet ${b + 1}/3 · ${i + 1}/6`, cad: 110, cue: 'Assegut, 110 rpm' })]).flat(),
+        S(b < 2 ? 240 : 60, 0.45, { label: b < 2 ? 'Pou llarg' : 'Respira' })]),
+      ...repeat(4, S(15, 1.60, { label: 'Esprint a 120 rpm', cad: 120 }), S(45, 0.45, { label: 'Recupera' })),
+      R(480, 0.60, 0.40, { label: 'Refredament' })] },
 ];
 function parseZWO(text, fallbackName) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
