@@ -746,12 +746,13 @@ const BUILTIN = [
         S(60, 0.95, { label: `Llindar ${b}/3`, cad: 90, cue: 'No baixis després de l’atac' }),
         S(b < 3 ? 300 : 60, 0.45, { label: b < 3 ? 'Pou llarg' : 'Respira' })]),
       R(480, 0.60, 0.40, { label: 'Refredament' })] },
-  // Tabata ruleta: blocs 20/10 amb una potència a l'atzar entre 130 % i 170 % (canvia cada cop que obres la pàgina).
+  // Tabata ruleta: blocs 20/10 amb una potència a l'atzar entre 120 % i 155 % (canvia cada cop que obres la pàgina).
+  // Per sobre del 160 % només hi ha esforços de 15 s o menys.
   { name: 'Tabata ruleta', steps: [
       R(600, 0.45, 0.80, { label: 'Escalfament' }), S(15, 1.40, { label: 'Obre cames', cad: 105 }), S(105, 0.50, { label: 'Recupera' }),
       ...[1, 2, 3].flatMap(b => [
         ...Array.from({ length: 8 }, (_, i) => {
-          const p = Math.round((1.30 + Math.random() * 0.40) * 100) / 100;
+          const p = Math.round((1.20 + Math.random() * 0.35) * 100) / 100;
           return [S(20, p, { label: `Ruleta ${b}/3 · ${i + 1}/8`, cad: 105, cue: `Toca ${Math.round(p * 100)} %` }), S(10, 0.40, { label: 'Respira' })];
         }).flat(),
         S(b < 3 ? 240 : 60, 0.45, { label: b < 3 ? 'Pou llarg' : 'Respira' })]),
