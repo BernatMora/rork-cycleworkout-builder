@@ -601,7 +601,8 @@ function setMode(m) {
   $('slopeCtl').style.display = m === 'slope' ? '' : 'none';
   queueTarget();
 }
-function setTP(w) { target.power = Math.max(50, Math.min(500, w)); $('tp').value = target.power; $('tpVal').textContent = target.power; queueTarget(); }
+const TP_MAX = 1500;  // els esprints al 180% amb FTP alt passen de 500 W; el rodet ja limita al seu màxim
+function setTP(w) { target.power = Math.max(50, Math.min(TP_MAX, w)); $('tp').value = target.power; $('tpVal').textContent = target.power; queueTarget(); }
 function setSL(p) { target.slope = Math.max(-5, Math.min(15, p)); $('sl').value = target.slope; $('slVal').textContent = target.slope.toFixed(1); queueTarget(); }
 
 /* ---------- velocitat estimada quan la bici només dona potència ---------- */
@@ -690,6 +691,53 @@ const BUILTIN = [
       R(480, 0.60, 0.40, { label: 'Refredament' })] },
   { name: 'Resistència Z2', steps: [
       R(300, 0.45, 0.65, { label: 'Escalfament' }), S(1800, 0.68, { label: 'Z2 constant', cad: 88 }), R(300, 0.60, 0.40, { label: 'Refredament' })] },
+  /* Entrenaments durs d'alt contrast: zones barrejades, esprints curts i recuperacions que canvien
+     (de molt profundes a "flotants" en Z3, on el cor no baixa). Esprints de 15 s o més perquè l'ERG tingui temps de respondre. */
+  { name: 'Trencacames 40/20 + Tabata', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }), ...repeat(3, S(15, 1.50, { label: 'Activació', cad: 110 }), S(45, 0.50, { label: 'Suau' })),
+      S(120, 0.50, { label: 'Recupera' }),
+      ...repeat(8, S(40, 1.30, { label: '40/20', cad: 100 }), S(20, 0.50, { label: 'Recupera' })),
+      S(300, 0.45, { label: 'Recuperació profunda' }),
+      ...repeat(8, S(20, 1.60, { label: 'Tabata', cad: 110, cue: 'A fons!' }), S(10, 0.40, { label: 'Respira' })),
+      S(300, 0.45, { label: 'Recuperació profunda' }),
+      ...repeat(8, S(40, 1.30, { label: '40/20', cad: 100 }), S(20, 0.50, { label: 'Recupera' })),
+      R(480, 0.60, 0.40, { label: 'Refredament' })] },
+  { name: 'Piràmide amb esprints', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }), S(180, 0.55, { label: 'Suau' }),
+      S(30, 1.50, { label: 'Pujada 30 s', cad: 105 }), S(30, 0.45, { label: 'Recupera' }),
+      S(60, 1.30, { label: 'Pujada 1 min', cad: 100 }), S(60, 0.45, { label: 'Recupera' }),
+      S(120, 1.15, { label: 'Pujada 2 min', cad: 95 }), S(90, 0.45, { label: 'Recupera' }),
+      S(180, 1.08, { label: 'Pujada 3 min', cad: 92 }), S(120, 0.50, { label: 'Recupera' }),
+      S(240, 1.02, { label: 'Cim 4 min', cad: 90, cue: 'Llindar: aguanta el ritme' }), S(15, 1.70, { label: 'Esprint al cim', cad: 115, cue: 'Esprint sense descans!' }),
+      S(180, 0.45, { label: 'Recuperació profunda' }),
+      S(180, 1.08, { label: 'Baixada 3 min', cad: 92 }), S(120, 0.50, { label: 'Recupera' }),
+      S(120, 1.15, { label: 'Baixada 2 min', cad: 95 }), S(90, 0.45, { label: 'Recupera' }),
+      S(60, 1.30, { label: 'Baixada 1 min', cad: 100 }), S(60, 0.45, { label: 'Recupera' }),
+      S(30, 1.50, { label: 'Baixada 30 s', cad: 105 }), S(15, 0.45, { label: 'Respira' }), S(15, 1.70, { label: 'Esprint final', cad: 115 }),
+      R(480, 0.60, 0.40, { label: 'Refredament' })] },
+  { name: 'Over-unders amb atacs', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }), S(120, 0.55, { label: 'Suau' }),
+      ...[1, 2, 3].flatMap(b => [
+        ...repeat(3, S(120, 0.95, { label: `Bloc ${b}/3 · Under`, cad: 90 }), S(60, 1.12, { label: 'Over', cad: 95 })),
+        S(15, 1.80, { label: 'Atac', cad: 115, cue: 'Atac final del bloc!' }),
+        S(b < 3 ? 300 : 240, 0.45, { label: 'Recuperació profunda' })]),
+      R(360, 0.60, 0.40, { label: 'Refredament' })] },
+  { name: 'Trencacors: recuperacions flotants', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }), ...repeat(2, S(20, 1.50, { label: 'Activació', cad: 110 }), S(70, 0.50, { label: 'Suau' })),
+      S(120, 0.50, { label: 'Recupera' }),
+      ...repeat(5, S(180, 1.10, { label: 'VO2', cad: 95 }), S(120, 0.78, { label: 'Recupera flotant (Z3)', cue: 'No baixis: el cor ha de seguir amunt' })),
+      S(360, 0.45, { label: 'Recuperació profunda' }),
+      ...repeat(6, S(30, 1.50, { label: '30/30', cad: 105 }), S(30, 0.55, { label: 'Recupera' })),
+      R(420, 0.60, 0.40, { label: 'Refredament' })] },
+  { name: 'Caos de zones', steps: [
+      R(600, 0.45, 0.80, { label: 'Escalfament' }),
+      S(300, 0.92, { label: 'Sweet Spot', cad: 90 }), S(20, 1.80, { label: 'Esprint', cad: 115 }), S(100, 0.45, { label: 'Recupera' }),
+      S(240, 1.05, { label: 'Llindar', cad: 92 }), S(60, 0.40, { label: 'Recupera curta' }), S(90, 1.25, { label: 'Anaeròbic', cad: 100 }),
+      S(240, 0.45, { label: 'Recuperació profunda' }),
+      ...repeat(4, S(15, 1.80, { label: 'Esprint', cad: 115 }), S(45, 0.75, { label: 'Recupera flotant' })),
+      S(180, 0.90, { label: 'Tempo fort', cad: 90 }), S(180, 0.45, { label: 'Recupera' }),
+      R(300, 0.85, 1.20, { label: 'Rampa fins al límit', cad: 95, cue: 'Cada vegada més dur' }), S(20, 1.80, { label: 'Esprint final', cad: 115 }),
+      R(480, 0.60, 0.40, { label: 'Refredament' })] },
   // Trencacames: sense suavitzat, salts grans i recuperacions de profunditat variable.
   { name: 'Trencacames 150→45', steps: [
       R(600, 0.45, 0.80, { label: 'Escalfament' }),
